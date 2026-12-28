@@ -205,8 +205,8 @@ class _MascotPainter extends CustomPainter {
       default:
         if (blinking) {
           for (final x in [lx, rx]) {
-            canvas.drawLine(Offset(x - s * 0.035, eyeY),
-                Offset(x + s * 0.035, eyeY), ink);
+            canvas.drawLine(
+                Offset(x - s * 0.035, eyeY), Offset(x + s * 0.035, eyeY), ink);
           }
         } else {
           for (final x in [lx, rx]) {
@@ -233,11 +233,15 @@ class _MascotPainter extends CustomPainter {
     final blush = Paint()..color = const Color(0xFFFF8FB0).withAlpha(120);
     canvas.drawOval(
         Rect.fromCenter(
-            center: Offset(s * 0.27, s * 0.69), width: s * 0.10, height: s * 0.06),
+            center: Offset(s * 0.27, s * 0.69),
+            width: s * 0.10,
+            height: s * 0.06),
         blush);
     canvas.drawOval(
         Rect.fromCenter(
-            center: Offset(s * 0.73, s * 0.69), width: s * 0.10, height: s * 0.06),
+            center: Offset(s * 0.73, s * 0.69),
+            width: s * 0.10,
+            height: s * 0.06),
         blush);
 
     // Mouth.
@@ -303,8 +307,11 @@ class _MascotPainter extends CustomPainter {
     switch (mood) {
       case MascotMood.cozy:
         // Little heart and a hot-water-bottle blush: floating heart.
-        _heart(canvas, Offset(s * 0.80, s * 0.22 - math.sin(t * 6.28) * s * 0.02),
-            s * 0.07, const Color(0xFFFF5C8A));
+        _heart(
+            canvas,
+            Offset(s * 0.80, s * 0.22 - math.sin(t * 6.28) * s * 0.02),
+            s * 0.07,
+            const Color(0xFFFF5C8A));
         _heart(canvas, Offset(s * 0.2, s * 0.3), s * 0.04,
             const Color(0xFFFFA3BE));
         break;
@@ -319,8 +326,11 @@ class _MascotPainter extends CustomPainter {
         break;
       case MascotMood.sleepy:
         final drift = (t * 3) % 1.0;
-        _zzz(canvas, Offset(s * 0.78 + drift * s * 0.04, s * 0.26 - drift * s * 0.06),
-            s * 0.07, 1 - drift);
+        _zzz(
+            canvas,
+            Offset(s * 0.78 + drift * s * 0.04, s * 0.26 - drift * s * 0.06),
+            s * 0.07,
+            1 - drift);
         break;
       case MascotMood.worried:
         // Sweat drop.
@@ -368,8 +378,8 @@ class _MascotPainter extends CustomPainter {
     final petal = Paint()..color = const Color(0xFFFFE08A);
     for (var i = 0; i < 5; i++) {
       final a = i * 2 * math.pi / 5;
-      canvas.drawCircle(
-          Offset(c.dx + math.cos(a) * r, c.dy + math.sin(a) * r), r * 0.7, petal);
+      canvas.drawCircle(Offset(c.dx + math.cos(a) * r, c.dy + math.sin(a) * r),
+          r * 0.7, petal);
     }
     canvas.drawCircle(c, r * 0.6, Paint()..color = const Color(0xFFFF9F43));
   }

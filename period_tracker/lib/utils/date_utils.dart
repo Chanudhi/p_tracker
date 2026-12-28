@@ -1,5 +1,5 @@
-/// Date helpers. The whole app works with *date-only* values so that time of
-/// day, time zones and daylight saving never leak into the cycle maths.
+// Date helpers. The whole app works with *date-only* values so that time of
+// day, time zones and daylight saving never leak into the cycle maths.
 
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 

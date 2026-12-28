@@ -9,20 +9,23 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(18),
     this.color,
+    this.onTap,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(24);
+    // The outer box only paints the shadow; the Material gives ListTiles and
+    // ink ripples a surface to draw on.
     return Container(
       width: double.infinity,
-      padding: padding,
       decoration: BoxDecoration(
-        color: color ?? context.cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: radius,
         boxShadow: context.isDark
             ? null
             : [
@@ -33,7 +36,15 @@ class AppCard extends StatelessWidget {
                 ),
               ],
       ),
-      child: child,
+      child: Material(
+        color: color ?? context.cardColor,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
+      ),
     );
   }
 }

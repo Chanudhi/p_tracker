@@ -1,30 +1,50 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:period_tracker/main.dart';
+import 'package:period_tracker/services/cycle_store.dart';
+import 'package:period_tracker/services/storage.dart';
+import 'package:period_tracker/utils/date_utils.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('first launch shows onboarding, then the Today tab',
+      (tester) async {
+    final store = CycleStore(storage: MemoryStorage());
+    await store.load();
+    await tester.pumpWidget(PeriodTrackerApp(store: store));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text("Hi, I'm Dot!"), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    store.completeOnboarding(
+      lastPeriodStart: addDays(today(), -3),
+      cycle: 28,
+      period: 5,
+    );
     await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Today'), findsWidgets);
+    expect(find.text('Period'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('can switch through every tab without errors', (tester) async {
+    final store = CycleStore(storage: MemoryStorage());
+    await store.load();
+    store.completeOnboarding(
+      lastPeriodStart: addDays(today(), -10),
+      cycle: 28,
+      period: 5,
+    );
+    await tester.pumpWidget(PeriodTrackerApp(store: store));
+    await tester.pump(const Duration(seconds: 1));
+
+    for (final label in ['Calendar', 'Insights', 'Settings', 'Today']) {
+      await tester.tap(find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(label),
+      ));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.takeException(), isNull, reason: 'tab $label');
+    }
   });
 }
