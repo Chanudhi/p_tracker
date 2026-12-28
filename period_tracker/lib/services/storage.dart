@@ -13,7 +13,9 @@ abstract class Storage {
 }
 
 class PrefsStorage implements Storage {
-  static const _key = 'cycle_data_v2';
+  PrefsStorage({String key = 'cycle_data_v2'}) : _key = key;
+
+  final String _key;
   static const _legacyKey = 'periodData';
 
   @override
@@ -28,7 +30,7 @@ class PrefsStorage implements Storage {
   Future<void> clear() async {
     final p = await SharedPreferences.getInstance();
     await p.remove(_key);
-    await p.remove(_legacyKey);
+    if (_key == 'cycle_data_v2') await p.remove(_legacyKey);
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/ph.dart';
 import 'package:intl/intl.dart';
 
 import '../services/cycle_store.dart';
@@ -70,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             OutlinedButton.icon(
               onPressed: _pickDate,
-              icon: const Icon(Icons.calendar_month_rounded),
+              icon: const Icon(PhosphorIconsFill.calendarBlank),
               label: Text(
                 _lastPeriod == null
                     ? 'When did your last period start?'
@@ -192,7 +193,7 @@ class _Page extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 28,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
               color: context.inkColor,
             ),
           ),

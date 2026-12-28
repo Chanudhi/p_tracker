@@ -54,6 +54,7 @@ class AppTheme {
 
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: 'Poppins',
       colorScheme: scheme,
       brightness: b,
       scaffoldBackgroundColor: dark ? AppColors.nightBg : AppColors.cream,

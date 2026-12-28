@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../theme/ph.dart';
 import 'package:intl/intl.dart';
 
 import '../models/day_log.dart';
@@ -9,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 import '../widgets/common.dart';
 import '../widgets/log_sheet.dart';
+import '../widgets/fx.dart';
 import '../widgets/mascot.dart';
 
 class PhaseCopy {
@@ -44,8 +46,9 @@ PhaseCopy phaseCopy(Phase p, int daysLate) {
 }
 
 class OverviewScreen extends StatelessWidget {
-  const OverviewScreen({super.key, required this.store});
+  const OverviewScreen({super.key, required this.store, this.name});
   final CycleStore store;
+  final String? name;
 
   String _greeting() {
     final h = DateTime.now().hour;
@@ -66,23 +69,29 @@ class OverviewScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
           child: Text(
-            '${_greeting()} 💗',
+            name == null || name!.isEmpty
+                ? '${_greeting()} 💗'
+                : '${_greeting()}, $name 💗',
             style: TextStyle(color: context.mutedColor, fontSize: 16),
           ),
         ),
-        _HeroCard(store: store, phase: phase, color: color, copy: copy),
+        FadeSlideIn(
+          index: 1,
+          child:
+              _HeroCard(store: store, phase: phase, color: color, copy: copy),
+        ),
         if (store.hasData) ...[
           const SizedBox(height: 16),
-          _CountdownCard(store: store),
+          FadeSlideIn(index: 2, child: _CountdownCard(store: store)),
           const SizedBox(height: 16),
-          _PhaseTimeline(store: store),
+          FadeSlideIn(index: 3, child: _PhaseTimeline(store: store)),
           const SectionTitle('Coming up'),
-          _ComingUp(store: store),
+          FadeSlideIn(index: 4, child: _ComingUp(store: store)),
         ],
         const SectionTitle('Quick actions'),
-        _Actions(store: store),
+        FadeSlideIn(index: 5, child: _Actions(store: store)),
         const SectionTitle('Today'),
-        _TodayLog(store: store),
+        FadeSlideIn(index: 6, child: _TodayLog(store: store)),
       ],
     );
   }
@@ -217,7 +226,7 @@ class _CountdownCard extends StatelessWidget {
                       big,
                       style: TextStyle(
                         fontSize: 32,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         color: context.inkColor,
                       ),
                     ),
@@ -410,7 +419,7 @@ class _ComingUp extends StatelessWidget {
       children: [
         Expanded(
           child: StatTile(
-            icon: Icons.spa_rounded,
+            icon: PhosphorIconsRegular.flower,
             color: AppColors.mint,
             value: windowPassed
                 ? 'Passed'
@@ -421,7 +430,7 @@ class _ComingUp extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: StatTile(
-            icon: Icons.brightness_5_rounded,
+            icon: PhosphorIconsRegular.sunDim,
             color: AppColors.gold,
             value: ov.isBefore(t) ? 'Passed' : fmt.format(ov),
             label: 'Ovulation',
@@ -496,13 +505,13 @@ class _Actions extends StatelessWidget {
             child: loggedToday
                 ? OutlinedButton.icon(
                     onPressed: onPressed,
-                    icon: const Icon(Icons.check_circle_rounded,
+                    icon: const Icon(PhosphorIconsFill.checkCircle,
                         color: AppColors.rose),
                     label: Text(label),
                   )
                 : FilledButton.icon(
                     onPressed: onPressed,
-                    icon: const Icon(Icons.water_drop_rounded),
+                    icon: const Icon(PhosphorIconsFill.drop),
                     label: Text(label),
                   ),
           ),
@@ -512,7 +521,7 @@ class _Actions extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _pickDate(context),
-                  icon: const Icon(Icons.edit_calendar_rounded, size: 20),
+                  icon: const Icon(PhosphorIconsRegular.calendarPlus, size: 20),
                   label: const Text('Other date'),
                 ),
               ),
@@ -520,7 +529,7 @@ class _Actions extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => showLogSheet(context, store, t),
-                  icon: const Icon(Icons.favorite_rounded, size: 20),
+                  icon: const Icon(PhosphorIconsFill.heart, size: 20),
                   label: const Text('How I feel'),
                 ),
               ),

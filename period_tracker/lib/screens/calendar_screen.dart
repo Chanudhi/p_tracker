@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/ph.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -128,9 +129,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 color: context.inkColor,
               ),
               leftChevronIcon:
-                  Icon(Icons.chevron_left_rounded, color: context.inkColor),
+                  Icon(PhosphorIconsBold.caretLeft, color: context.inkColor),
               rightChevronIcon:
-                  Icon(Icons.chevron_right_rounded, color: context.inkColor),
+                  Icon(PhosphorIconsBold.caretRight, color: context.inkColor),
             ),
             daysOfWeekStyle: DaysOfWeekStyle(
               weekdayStyle: TextStyle(color: context.mutedColor, fontSize: 12),
@@ -228,7 +229,7 @@ class _DayPanel extends StatelessWidget {
                             'Removed from your period',
                             () => store.togglePeriodDay(date),
                           ),
-                          icon: const Icon(Icons.close_rounded, size: 20),
+                          icon: const Icon(PhosphorIconsBold.x, size: 20),
                           label: const Text('Remove'),
                         )
                       : FilledButton.icon(
@@ -238,7 +239,7 @@ class _DayPanel extends StatelessWidget {
                             'Marked as a period day',
                             () => store.togglePeriodDay(date),
                           ),
-                          icon: const Icon(Icons.water_drop_rounded, size: 20),
+                          icon: const Icon(PhosphorIconsFill.drop, size: 20),
                           label: const Text('Period'),
                         ),
                 ),
@@ -246,7 +247,7 @@ class _DayPanel extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => showLogSheet(context, store, date),
-                    icon: const Icon(Icons.favorite_rounded, size: 20),
+                    icon: const Icon(PhosphorIconsFill.heart, size: 20),
                     label: Text(log == null ? 'Log' : 'Edit log'),
                   ),
                 ),

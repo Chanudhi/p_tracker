@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import '../theme/ph.dart';
 import 'package:flutter/services.dart';
 
+import '../services/auth_store.dart';
 import '../services/cycle_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.store});
+  const SettingsScreen({super.key, required this.store, required this.auth});
   final CycleStore store;
+  final AuthStore auth;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -106,12 +109,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
+        _AccountCard(auth: widget.auth),
+        const SizedBox(height: 16),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _SliderRow(
-                icon: Icons.loop_rounded,
+                icon: PhosphorIconsRegular.arrowsClockwise,
                 label: 'Cycle length',
                 valueText: '${cycle.round()} days',
                 child: Slider(
@@ -128,7 +133,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               _SliderRow(
-                icon: Icons.water_drop_rounded,
+                icon: PhosphorIconsFill.drop,
                 label: 'Period length',
                 valueText: '${period.round()} days',
                 child: Slider(
@@ -165,9 +170,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             spacing: 8,
             children: [
               for (final o in const [
-                ['system', 'System', Icons.brightness_auto_rounded],
-                ['light', 'Light', Icons.light_mode_rounded],
-                ['dark', 'Dark', Icons.dark_mode_rounded],
+                ['system', 'System', PhosphorIconsRegular.circleHalf],
+                ['light', 'Light', PhosphorIconsRegular.sun],
+                ['dark', 'Dark', PhosphorIconsRegular.moon],
               ])
                 ChoiceChip(
                   avatar: Icon(o[2] as IconData, size: 18),
@@ -184,20 +189,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.copy_rounded),
+                leading: const Icon(PhosphorIconsRegular.copy),
                 title: const Text('Copy backup'),
                 subtitle: const Text('Copies all your data as text'),
                 onTap: _export,
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.restore_rounded),
+                leading: const Icon(PhosphorIconsRegular.clockCounterClockwise),
                 title: const Text('Restore backup'),
                 onTap: _import,
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.delete_forever_rounded,
+                leading: const Icon(PhosphorIconsRegular.trash,
                     color: AppColors.roseDeep),
                 title: const Text('Delete all data',
                     style: TextStyle(color: AppColors.roseDeep)),
@@ -255,6 +260,75 @@ class _SliderRow extends StatelessWidget {
         ),
         child,
       ],
+    );
+  }
+}
+
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({required this.auth});
+  final AuthStore auth;
+
+  @override
+  Widget build(BuildContext context) {
+    final guest = auth.isGuest;
+    final name = guest ? 'Guest' : (auth.name ?? 'You');
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.rose, AppColors.plum],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.rose.withAlpha(80),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: Colors.white.withAlpha(70),
+            child: Text(
+              name.characters.first.toUpperCase(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800)),
+                Text(
+                  guest ? 'Not signed in' : (auth.email ?? ''),
+                  style: TextStyle(color: Colors.white.withAlpha(220)),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            onPressed: auth.signOut,
+            icon: const Icon(PhosphorIconsBold.signOut, size: 18),
+            label: Text(guest ? 'Sign in' : 'Sign out'),
+          ),
+        ],
+      ),
     );
   }
 }

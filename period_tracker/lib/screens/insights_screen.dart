@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/ph.dart';
 import 'package:intl/intl.dart';
 
 import '../models/day_log.dart';
@@ -53,7 +54,7 @@ class InsightsScreen extends StatelessWidget {
           children: [
             Expanded(
               child: StatTile(
-                icon: Icons.loop_rounded,
+                icon: PhosphorIconsRegular.arrowsClockwise,
                 color: AppColors.lavender,
                 value: avgCycle == null
                     ? '${store.cycleLength} days'
@@ -65,7 +66,7 @@ class InsightsScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: StatTile(
-                icon: Icons.water_drop_rounded,
+                icon: PhosphorIconsFill.drop,
                 color: AppColors.rose,
                 value: avgPeriod == null
                     ? '-'
@@ -81,7 +82,7 @@ class InsightsScreen extends StatelessWidget {
           children: [
             Expanded(
               child: StatTile(
-                icon: Icons.insights_rounded,
+                icon: PhosphorIconsRegular.sparkle,
                 color: AppColors.mint,
                 value: store.regularity ?? 'Need 3+ cycles',
                 label: 'Regularity',
@@ -90,7 +91,7 @@ class InsightsScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: StatTile(
-                icon: Icons.edit_note_rounded,
+                icon: PhosphorIconsRegular.notePencil,
                 color: AppColors.plum,
                 value: '${store.loggedDays}',
                 label: 'Days logged',
@@ -208,7 +209,7 @@ class _History extends StatelessWidget {
                   color: AppColors.rose.withAlpha(35),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.water_drop_rounded,
+                child: const Icon(PhosphorIconsFill.drop,
                     color: AppColors.rose, size: 20),
               ),
               title: Text(
