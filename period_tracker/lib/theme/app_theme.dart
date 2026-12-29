@@ -54,7 +54,7 @@ class AppTheme {
 
     final base = ThemeData(
       useMaterial3: true,
-      fontFamily: 'Poppins',
+      fontFamily: 'Nunito',
       colorScheme: scheme,
       brightness: b,
       scaffoldBackgroundColor: dark ? AppColors.nightBg : AppColors.cream,
@@ -68,7 +68,7 @@ class AppTheme {
         centerTitle: false,
         foregroundColor: dark ? Colors.white : const Color(0xFF3B2340),
         titleTextStyle: TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Nunito',
           fontSize: 22,
           fontWeight: FontWeight.w800,
           color: dark ? Colors.white : const Color(0xFF3B2340),
@@ -79,7 +79,7 @@ class AppTheme {
         indicatorColor: AppColors.rose.withAlpha(dark ? 90 : 40),
         labelTextStyle: WidgetStateProperty.all(
           const TextStyle(
-              fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600),
+              fontFamily: 'Nunito', fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -91,7 +91,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
-              fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 15),
+              fontFamily: 'Nunito', fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -101,7 +101,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
-              fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 15),
+              fontFamily: 'Nunito', fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(

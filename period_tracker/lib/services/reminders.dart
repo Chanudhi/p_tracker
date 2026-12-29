@@ -73,6 +73,7 @@ abstract class Notifier {
   Future<void> scheduleOnce(int id, DateTime when, String title, String body);
   Future<void> scheduleDaily(
       int id, int hour, int minute, String title, String body);
+  Future<void> showNow(String title, String body);
 }
 
 class NoopNotifier implements Notifier {
@@ -86,6 +87,8 @@ class NoopNotifier implements Notifier {
   @override
   Future<void> scheduleDaily(
       int id, int hour, int minute, String title, String body) async {}
+  @override
+  Future<void> showNow(String title, String body) async {}
 }
 
 class LocalNotifier implements Notifier {
@@ -133,6 +136,17 @@ class LocalNotifier implements Notifier {
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     return (await android?.requestNotificationsPermission()) ?? true;
+  }
+
+  @override
+  Future<void> showNow(String title, String body) async {
+    await _init();
+    await _plugin.show(
+      id: 99,
+      title: title,
+      body: body,
+      notificationDetails: _details(body),
+    );
   }
 
   @override

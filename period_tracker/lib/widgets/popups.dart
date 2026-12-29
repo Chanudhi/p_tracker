@@ -161,7 +161,7 @@ class DotButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(40));
     const pad = EdgeInsets.symmetric(vertical: 14);
     final text = TextStyle(
-        fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 15);
+        fontFamily: 'Nunito', fontWeight: FontWeight.w700, fontSize: 15);
     if (primary) {
       return FilledButton(
         onPressed: onPressed,
@@ -253,7 +253,7 @@ class _DatePickerCardState extends State<_DatePickerCard> {
     final first = dateOnly(widget.first);
     final last = dateOnly(widget.last);
     TextStyle day(Color c, {FontWeight w = FontWeight.w500}) =>
-        TextStyle(fontFamily: 'Poppins', color: c, fontWeight: w, fontSize: 14);
+        TextStyle(fontFamily: 'Nunito', color: c, fontWeight: w, fontSize: 14);
     return DotDialog(
       title: widget.title,
       mood: MascotMood.sparkle,
@@ -278,7 +278,7 @@ class _DatePickerCardState extends State<_DatePickerCard> {
           titleCentered: true,
           headerPadding: const EdgeInsets.only(bottom: 6),
           titleTextStyle: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'Nunito',
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: context.inkColor),
@@ -374,7 +374,7 @@ class _TimePickerCardState extends State<_TimePickerCard> {
               child: Text(
                 (i + offset).toString().padLeft(2, '0'),
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Nunito',
                   fontSize: sel ? 30 : 22,
                   fontWeight: sel ? FontWeight.w800 : FontWeight.w500,
                   color: sel ? AppColors.rose : context.mutedColor,
@@ -404,7 +404,7 @@ class _TimePickerCardState extends State<_TimePickerCard> {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'Nunito',
             fontWeight: FontWeight.w700,
             color: on ? Colors.white : AppColors.rose,
           ),

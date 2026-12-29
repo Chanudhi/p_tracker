@@ -18,6 +18,8 @@ class _Bio implements Biometrics {
 }
 
 class _Recorder implements Notifier {
+  @override
+  Future<void> showNow(String title, String body) async {}
   final calls = <String>[];
   @override
   Future<bool> requestPermission() async => true;
