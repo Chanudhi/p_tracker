@@ -1,3 +1,4 @@
+import 'package:period_tracker/widgets/floating_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:period_tracker/main.dart';
@@ -46,7 +47,7 @@ void main() {
 
     for (final label in ['Cycle Map', 'The Tea', 'Tweaks', 'Vibe Check']) {
       await tester.tap(find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(FloatingTabBar),
         matching: find.text(label),
       ));
       await tester.pump(const Duration(milliseconds: 500));

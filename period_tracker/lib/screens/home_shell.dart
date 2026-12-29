@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/ph.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../widgets/floating_tab_bar.dart';
 
 import '../services/app_lock.dart';
 import '../services/auth_store.dart';
@@ -65,30 +67,14 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.heart),
-            selectedIcon: Icon(PhosphorIconsFill.heart),
-            label: 'Vibe Check',
-          ),
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.calendarBlank),
-            selectedIcon: Icon(PhosphorIconsFill.calendarBlank),
-            label: 'Cycle Map',
-          ),
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.chartBar),
-            selectedIcon: Icon(PhosphorIconsFill.chartBar),
-            label: 'The Tea',
-          ),
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.gearSix),
-            selectedIcon: Icon(PhosphorIconsFill.gearSix),
-            label: 'Tweaks',
-          ),
+      bottomNavigationBar: FloatingTabBar(
+        index: _index,
+        onChanged: (i) => setState(() => _index = i),
+        items: const [
+          TabItem('Vibe Check', Iconsax.heart_copy, Iconsax.heart),
+          TabItem('Cycle Map', Iconsax.calendar_2_copy, Iconsax.calendar_2),
+          TabItem('The Tea', Iconsax.chart_21_copy, Iconsax.chart_21),
+          TabItem('Tweaks', Iconsax.setting_2_copy, Iconsax.setting_2),
         ],
       ),
     ));
