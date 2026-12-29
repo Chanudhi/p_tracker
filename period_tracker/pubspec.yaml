@@ -35,6 +35,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icon/foreground.png
   fonts:
     - family: Nunito
       fonts:

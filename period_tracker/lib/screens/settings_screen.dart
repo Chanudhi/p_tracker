@@ -91,7 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _shareReport() async {
     try {
-      final bytes = await buildDoctorReport(store);
+      final bytes = await buildDoctorReport(store, assets: await loadReportAssets());
       await Printing.sharePdf(bytes: bytes, filename: 'cycle-summary.pdf');
     } catch (_) {
       if (mounted) showInfoSnack(context, 'Could not create the report.');
