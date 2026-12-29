@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/popups.dart';
 import 'package:intl/intl.dart';
 
 import '../services/cycle_store.dart';
@@ -51,23 +52,14 @@ class PregnancyView extends StatelessWidget {
   final CycleStore store;
 
   Future<void> _end(BuildContext context) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Turn off pregnancy mode?'),
-        content: const Text(
-          'Period tracking and predictions will start again. Your logs stay '
-          'where they are.',
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Keep it on')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Turn off')),
-        ],
-      ),
+    final ok = await showDotConfirm(
+      context,
+      title: 'Turn off pregnancy mode?',
+      message: 'Period tracking and predictions will start again. Your logs '
+          'stay where they are.',
+      yes: 'Turn off',
+      no: 'Keep it on',
+      mood: MascotMood.wave,
     );
     if (ok == true) store.endPregnancy();
   }

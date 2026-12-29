@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/popups.dart';
 import '../theme/ph.dart';
 
 import '../services/auth_store.dart';
@@ -53,26 +54,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _forgot() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Forgot your password?'),
-        content: const Text(
-          'Your account only exists on this phone, so there is no email '
+    final ok = await showDotConfirm(
+      context,
+      title: 'Forgot your password?',
+      message: 'Your account only exists on this phone, so there is no email '
           'reset. You can erase this account and create a new one. Your '
           'cycle data is not deleted.',
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Erase account',
-                style: TextStyle(color: AppColors.roseDeep)),
-          ),
-        ],
-      ),
+      yes: 'Erase account',
+      no: 'Cancel',
+      destructive: true,
     );
     if (ok == true) {
       await widget.auth.deleteAccount();

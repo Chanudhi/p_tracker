@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../widgets/popups.dart';
 import '../widgets/emoji.dart';
 
 import 'package:flutter/material.dart';
@@ -506,12 +507,12 @@ class _Actions extends StatelessWidget {
 
   Future<void> _pickDate(BuildContext context) async {
     final t = today();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: t,
-      firstDate: addDays(t, -365),
-      lastDate: t,
-      helpText: 'When did your period start?',
+    final picked = await showDotDatePicker(
+      context,
+      initial: t,
+      first: addDays(t, -365),
+      last: t,
+      title: 'When did your period start?',
     );
     if (picked == null || !context.mounted) return;
     runWithUndo(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'mascot.dart';
 
 import '../services/cycle_store.dart';
 import '../theme/app_theme.dart';
@@ -132,23 +133,96 @@ void runWithUndo(
 ) {
   final before = store.toJsonString();
   action();
+  _toast(context, message,
+      actionLabel: 'Undo', onAction: () => store.restoreFromJson(before));
+}
+
+void showInfoSnack(BuildContext context, String message) =>
+    _toast(context, message);
+
+/// Dot-style toast: a gradient pill with the mascot, instead of the stock bar.
+void _toast(BuildContext context, String message,
+    {String? actionLabel, VoidCallback? onAction}) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
-      content: Text(message),
-      action: SnackBarAction(
-        label: 'Undo',
-        onPressed: () => store.restoreFromJson(before),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      duration: Duration(seconds: actionLabel == null ? 3 : 6),
+      content: Container(
+        padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.rose, AppColors.plum],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.rose.withAlpha(90),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: const BoxDecoration(
+                  shape: BoxShape.circle, color: Colors.white24),
+              child: const Center(
+                  child: Mascot(mood: MascotMood.happy, size: 34, animate: false)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  height: 1.3,
+                ),
+              ),
+            ),
+            if (actionLabel != null)
+              GestureDetector(
+                onTap: () {
+                  messenger.hideCurrentSnackBar();
+                  onAction?.call();
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(left: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    actionLabel,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      color: AppColors.roseDeep,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );
-}
-
-void showInfoSnack(BuildContext context, String message) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(SnackBar(content: Text(message)));
 }
 
 /// Small rounded tile with an icon, a big value and a label.
