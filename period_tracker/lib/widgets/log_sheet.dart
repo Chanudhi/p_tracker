@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'emoji.dart';
 import 'package:intl/intl.dart';
 
 import '../models/day_log.dart';
@@ -95,7 +96,7 @@ class _LogSheetState extends State<_LogSheet> {
               children: [
                 for (final m in moodOptions)
                   ChoiceChip(
-                    label: Text('${m.emoji}  ${m.label}'),
+                    label: EmojiLabel(m.emoji, m.label, size: 20),
                     selected: _mood == m.id,
                     onSelected: (v) => setState(() => _mood = v ? m.id : null),
                   ),
@@ -108,7 +109,7 @@ class _LogSheetState extends State<_LogSheet> {
               children: [
                 for (final s in symptomOptions)
                   FilterChip(
-                    label: Text('${s.emoji}  ${s.label}'),
+                    label: EmojiLabel(s.emoji, s.label, size: 20),
                     selected: _symptoms.contains(s.id),
                     onSelected: (v) => setState(() {
                       if (v) {

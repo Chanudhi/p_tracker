@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/emoji.dart';
 import '../theme/ph.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -256,8 +257,9 @@ class _DayPanel extends StatelessWidget {
           if (log != null) ...[
             const SizedBox(height: 16),
             if (mood != null)
-              Text(
-                '${mood.emoji}  ${mood.label}',
+              EmojiLabel(
+                mood.emoji,
+                mood.label,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -272,8 +274,8 @@ class _DayPanel extends StatelessWidget {
                 children: [
                   for (final id in log.symptoms)
                     Chip(
-                      label: Text(
-                          '${symptomById(id)?.emoji ?? ''} ${symptomById(id)?.label ?? id}'),
+                      label: EmojiLabel(symptomById(id)?.emoji ?? '',
+                          symptomById(id)?.label ?? id, size: 18),
                       visualDensity: VisualDensity.compact,
                     ),
                 ],

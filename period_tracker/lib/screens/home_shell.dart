@@ -37,7 +37,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const _titles = ['Today', 'Calendar', 'Insights', 'Settings'];
+  static const _titles = ['Vibe Check', 'Cycle Map', 'Spill the Tea', 'Tweaks'];
 
   @override
   Widget build(BuildContext context) {
@@ -72,22 +72,22 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(PhosphorIconsRegular.heart),
             selectedIcon: Icon(PhosphorIconsFill.heart),
-            label: 'Today',
+            label: 'Vibe Check',
           ),
           NavigationDestination(
             icon: Icon(PhosphorIconsRegular.calendarBlank),
             selectedIcon: Icon(PhosphorIconsFill.calendarBlank),
-            label: 'Calendar',
+            label: 'Cycle Map',
           ),
           NavigationDestination(
             icon: Icon(PhosphorIconsRegular.chartBar),
             selectedIcon: Icon(PhosphorIconsFill.chartBar),
-            label: 'Insights',
+            label: 'The Tea',
           ),
           NavigationDestination(
             icon: Icon(PhosphorIconsRegular.gearSix),
             selectedIcon: Icon(PhosphorIconsFill.gearSix),
-            label: 'Settings',
+            label: 'Tweaks',
           ),
         ],
       ),

@@ -26,7 +26,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('Today'), findsWidgets);
+    expect(find.text('Vibe Check'), findsWidgets);
     expect(find.text('Period'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpWidget(PeriodTrackerApp(store: store, auth: auth));
     await tester.pump(const Duration(seconds: 1));
 
-    for (final label in ['Calendar', 'Insights', 'Settings', 'Today']) {
+    for (final label in ['Cycle Map', 'The Tea', 'Tweaks', 'Vibe Check']) {
       await tester.tap(find.descendant(
         of: find.byType(NavigationBar),
         matching: find.text(label),
