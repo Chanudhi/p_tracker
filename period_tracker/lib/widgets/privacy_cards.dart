@@ -274,6 +274,29 @@ class RemindersCard extends StatelessWidget {
                     }
                   },
                 ),
+              ListTile(
+                leading: const Icon(PhosphorIconsRegular.bellRinging,
+                    color: AppColors.plum),
+                title: const Text('Send a test reminder'),
+                subtitle: const Text('Preview how reminders look'),
+                onTap: () async {
+                  final ok = await notifier.requestPermission();
+                  if (!ok) {
+                    if (context.mounted) {
+                      showInfoSnack(context,
+                          'Notifications are off for this app in Android settings.');
+                    }
+                    return;
+                  }
+                  final d = settings.discreet;
+                  await notifier.showNow(
+                    d ? 'Dot' : 'Psst, Dot here',
+                    d
+                        ? 'You have a reminder.'
+                        : 'This is what your reminders look like. Hi!',
+                  );
+                },
+              ),
               SwitchListTile(
                 secondary: const Icon(PhosphorIconsRegular.eyeSlash,
                     color: AppColors.gold),

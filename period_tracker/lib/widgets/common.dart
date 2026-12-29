@@ -185,7 +185,7 @@ void _toast(BuildContext context, String message,
               child: Text(
                 message,
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Nunito',
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
@@ -210,7 +210,7 @@ void _toast(BuildContext context, String message,
                   child: Text(
                     actionLabel,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Nunito',
                       color: AppColors.roseDeep,
                       fontWeight: FontWeight.w800,
                       fontSize: 13,

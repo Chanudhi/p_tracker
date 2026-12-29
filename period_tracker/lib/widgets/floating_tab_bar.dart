@@ -105,7 +105,7 @@ class _Tab extends StatelessWidget {
                 item.label,
                 maxLines: 1,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Nunito',
                   fontSize: 11,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: color,
