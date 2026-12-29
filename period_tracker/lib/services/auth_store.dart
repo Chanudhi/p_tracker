@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
+import 'secret_hash.dart';
 import 'storage.dart';
 
 /// A local account that lives only on this device.
@@ -49,19 +48,6 @@ class AuthStore extends ChangeNotifier {
   static bool isValidEmail(String e) =>
       RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$').hasMatch(e.trim());
 
-  static String _digest(String password, String salt) {
-    var bytes = Uint8List.fromList(utf8.encode('$salt:$password'));
-    for (var i = 0; i < 20000; i++) {
-      bytes = Uint8List.fromList(sha256.convert(bytes).bytes);
-    }
-    return base64.encode(bytes);
-  }
-
-  static String _newSalt() {
-    final r = Random.secure();
-    return base64.encode(List<int>.generate(16, (_) => r.nextInt(256)));
-  }
-
   /// Returns an error message, or null on success.
   Future<String?> signUp(String name, String email, String password) async {
     if (name.trim().isEmpty) return 'Please tell me your name.';
@@ -69,8 +55,8 @@ class AuthStore extends ChangeNotifier {
     if (password.length < 6) return 'Use at least 6 characters.';
     _name = name.trim();
     _email = normalizeEmail(email);
-    _salt = _newSalt();
-    _hash = _digest(password, _salt!);
+    _salt = newSalt();
+    _hash = hashSecret(password, _salt!);
     _signedIn = true;
     _guest = false;
     await _save();
@@ -81,7 +67,8 @@ class AuthStore extends ChangeNotifier {
   /// Returns an error message, or null on success.
   Future<String?> signIn(String email, String password) async {
     if (!hasAccount) return 'No account on this phone yet. Create one first.';
-    if (normalizeEmail(email) != _email || _digest(password, _salt!) != _hash) {
+    if (normalizeEmail(email) != _email ||
+        hashSecret(password, _salt!) != _hash) {
       return 'Email or password is incorrect.';
     }
     _signedIn = true;

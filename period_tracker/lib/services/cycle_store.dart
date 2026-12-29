@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/day_log.dart';
 import '../utils/date_utils.dart';
+import 'predictor.dart';
 import 'storage.dart';
 
 enum Phase { none, period, follicular, fertile, ovulation, luteal, late }
@@ -32,6 +33,9 @@ class CycleStore extends ChangeNotifier {
   bool onboarded = false;
   String themeModeName = 'system';
   bool loaded = false;
+
+  /// First day of the last period while pregnancy mode is on, else null.
+  DateTime? pregnancyLmp;
 
   // ---- derived state ---------------------------------------------------
   List<PeriodRun> _runs = [];
@@ -69,6 +73,7 @@ class CycleStore extends ChangeNotifier {
         'periodLength': periodLength,
         'learn': learnFromHistory,
         'theme': themeModeName,
+        'pregLmp': pregnancyLmp == null ? null : dayKey(pregnancyLmp!),
         'periodDays': _periodDays.toList()..sort(),
         'logs': {
           for (final e in _logs.entries) e.key: e.value.toJson(),
@@ -102,6 +107,7 @@ class CycleStore extends ChangeNotifier {
     learnFromHistory = true;
     onboarded = false;
     themeModeName = 'system';
+    pregnancyLmp = null;
   }
 
   void _applyJson(Map<String, dynamic> m) {
@@ -111,6 +117,8 @@ class CycleStore extends ChangeNotifier {
     learnFromHistory = m['learn'] != false;
     final t = m['theme'];
     themeModeName = (t == 'light' || t == 'dark') ? t as String : 'system';
+    final p = m['pregLmp'];
+    pregnancyLmp = p == null ? null : parseDayKey(p.toString());
     for (final k in (m['periodDays'] as List? ?? const [])) {
       final d = parseDayKey(k?.toString());
       if (d != null) _periodDays.add(dayKey(d));
@@ -206,6 +214,26 @@ class CycleStore extends ChangeNotifier {
     _changed();
   }
 
+  /// Turns pregnancy mode on. [lmp] is the first day of the last period.
+  /// Returns false for a date in the future or more than ~10 months ago.
+  bool startPregnancy(DateTime lmp) {
+    final d = dateOnly(lmp);
+    final age = daysBetween(d, today());
+    if (age < 0 || age > 300) return false;
+    pregnancyLmp = d;
+    _changed();
+    return true;
+  }
+
+  /// Same, from an expected due date.
+  bool startPregnancyFromDueDate(DateTime due) =>
+      startPregnancy(addDays(dateOnly(due), -280));
+
+  void endPregnancy() {
+    pregnancyLmp = null;
+    _changed();
+  }
+
   void setLearn(bool v) {
     learnFromHistory = v;
     _changed();
@@ -258,16 +286,53 @@ class CycleStore extends ChangeNotifier {
     }
   }
 
-  int get effectiveCycleLength {
-    if (learnFromHistory && _cycleLengths.length >= 2) {
-      final recent = _cycleLengths.length > 6
-          ? _cycleLengths.sublist(_cycleLengths.length - 6)
-          : _cycleLengths;
-      final avg = recent.reduce((a, b) => a + b) / recent.length;
-      return avg.round().clamp(20, 45);
-    }
-    return cycleLength;
+  /// Statistical estimate of the next cycle length (see [CyclePredictor]).
+  CyclePrediction get prediction => CyclePredictor.predict(
+        learnFromHistory ? _cycleLengths : const [],
+        prior: cycleLength,
+      );
+
+  /// True once there is enough history for the range to mean something.
+  bool get hasRange => learnFromHistory && _cycleLengths.length >= 2;
+
+  int get effectiveCycleLength => hasRange ? prediction.center : cycleLength;
+
+  /// Likely window for the next period start (about 80% confidence).
+  DateTimeRange? get nextPeriodRange {
+    final s = lastStart;
+    if (s == null || !hasRange) return null;
+    final p = prediction;
+    return DateTimeRange(start: addDays(s, p.low), end: addDays(s, p.high));
   }
+
+  List<HealthFlag> get healthFlags => pregnant
+      ? const []
+      : CyclePredictor.flags(_cycleLengths, daysLate: daysLate);
+
+  // ---- pregnancy mode ---------------------------------------------------
+
+  bool get pregnant => pregnancyLmp != null;
+
+  /// Whole days since the first day of the last period (gestational age).
+  int get pregnancyDays =>
+      pregnancyLmp == null ? 0 : daysBetween(pregnancyLmp!, today());
+
+  int get pregnancyWeek => pregnancyDays ~/ 7;
+  int get pregnancyDayOfWeek => pregnancyDays % 7;
+
+  /// Estimated due date: 280 days after the last period began.
+  DateTime? get dueDate =>
+      pregnancyLmp == null ? null : addDays(pregnancyLmp!, 280);
+
+  int get trimester {
+    final w = pregnancyWeek;
+    return w < 14 ? 1 : (w < 28 ? 2 : 3);
+  }
+
+  double get pregnancyProgress => (pregnancyDays / 280).clamp(0.0, 1.0);
+
+  /// Past about 42 weeks the mode probably needs turning off.
+  bool get pregnancyOverdue => pregnancyDays > 294;
 
   int get effectivePeriodLength {
     if (learnFromHistory) {
@@ -284,6 +349,7 @@ class CycleStore extends ChangeNotifier {
   }
 
   DateTime? get nextPeriodStart {
+    if (pregnant) return null;
     final s = lastStart;
     return s == null ? null : addDays(s, effectiveCycleLength);
   }
@@ -321,7 +387,7 @@ class CycleStore extends ChangeNotifier {
 
   Phase get phase {
     final s = lastStart;
-    if (s == null) return Phase.none;
+    if (s == null || pregnant) return Phase.none;
     final day = cycleDay;
     if (day == 0) return Phase.none;
     if (isPeriodDay(today()) || day <= effectivePeriodLength) {
@@ -429,7 +495,7 @@ class CycleStore extends ChangeNotifier {
     _predictedPeriod.clear();
     _fertile.clear();
     _ovulation.clear();
-    if (_runs.isEmpty) return;
+    if (_runs.isEmpty || pregnancyLmp != null) return;
 
     void addOvulation(DateTime ov) {
       _ovulation.add(dayKey(ov));

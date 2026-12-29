@@ -69,7 +69,8 @@ void main() {
       s.startPeriod(addDays(t, -40));
       s.startPeriod(addDays(t, -10));
       expect(s.cycleLengths, [30, 30]);
-      expect(s.effectiveCycleLength, 30);
+      // Shrinkage: two cycles only pull the 28-day prior part of the way.
+      expect(s.effectiveCycleLength, 29);
       s.setLearn(false);
       expect(s.effectiveCycleLength, 28);
     });

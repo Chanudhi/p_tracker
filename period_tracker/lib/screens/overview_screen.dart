@@ -6,9 +6,11 @@ import 'package:intl/intl.dart';
 
 import '../models/day_log.dart';
 import '../services/cycle_store.dart';
+import '../services/predictor.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 import '../widgets/common.dart';
+import 'pregnancy_view.dart';
 import '../widgets/log_sheet.dart';
 import '../widgets/fx.dart';
 import '../widgets/mascot.dart';
@@ -59,6 +61,7 @@ class OverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (store.pregnant) return PregnancyView(store: store);
     final phase = store.phase;
     final color = AppColors.forPhase(phase);
     final copy = phaseCopy(phase, store.daysLate);
@@ -192,6 +195,49 @@ class _HeroCard extends StatelessWidget {
   }
 }
 
+String _rangeText(DateTimeRange r) {
+  if (sameDay(r.start, r.end)) return DateFormat('MMM d').format(r.start);
+  final sameMonth = r.start.month == r.end.month;
+  return '${DateFormat('MMM d').format(r.start)} to '
+      '${sameMonth ? r.end.day : DateFormat('MMM d').format(r.end)}';
+}
+
+class _ConfidenceChip extends StatelessWidget {
+  const _ConfidenceChip(this.p);
+  final CyclePrediction p;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = switch (p.confidence) {
+      Confidence.high => ('High confidence', AppColors.mint),
+      Confidence.medium => ('Medium confidence', AppColors.gold),
+      Confidence.low => ('Low confidence, cycles vary', AppColors.sky),
+      Confidence.learning => ('Still learning you', AppColors.lavender),
+    };
+    return Tooltip(
+      message: 'Based on ${p.used} logged cycle${p.used == 1 ? '' : 's'}'
+          '${p.ignored > 0 ? ', ${p.ignored} unusual one ignored' : ''}. '
+          'About 80% of the time your next cycle lands in this range.',
+      triggerMode: TooltipTriggerMode.tap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withAlpha(40),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: Color.lerp(color, Colors.black, 0.35),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CountdownCard extends StatelessWidget {
   const _CountdownCard({required this.store});
   final CycleStore store;
@@ -258,11 +304,22 @@ class _CountdownCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Cycle length: ${store.effectiveCycleLength} days'
-                  '${store.learnFromHistory && store.cycleLengths.length >= 2 ? ' (learned from you)' : ''}',
-                  style: TextStyle(fontSize: 12, color: context.mutedColor),
-                ),
+                if (store.nextPeriodRange != null) ...[
+                  Text(
+                    'Likely ${_rangeText(store.nextPeriodRange!)}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.rose,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  _ConfidenceChip(store.prediction),
+                ] else
+                  Text(
+                    'Cycle length: ${store.effectiveCycleLength} days',
+                    style: TextStyle(fontSize: 12, color: context.mutedColor),
+                  ),
               ],
             ),
           ),

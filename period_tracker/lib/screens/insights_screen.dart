@@ -49,6 +49,36 @@ class InsightsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
+        for (final f in store.healthFlags)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: AppCard(
+              color: AppColors.gold.withAlpha(context.isDark ? 50 : 40),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(PhosphorIconsFill.heartbeat,
+                      color: AppColors.gold),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(f.title,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: context.inkColor)),
+                        const SizedBox(height: 4),
+                        Text(f.detail,
+                            style: TextStyle(
+                                height: 1.4, color: context.mutedColor)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -2,15 +2,33 @@ import 'package:flutter/material.dart';
 import '../theme/ph.dart';
 import 'package:flutter/services.dart';
 
+import '../services/app_lock.dart';
 import '../services/auth_store.dart';
+import '../services/reminders.dart';
+import '../services/report.dart';
+import '../utils/date_utils.dart';
+import 'package:printing/printing.dart';
+import '../widgets/privacy_cards.dart';
 import '../services/cycle_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.store, required this.auth});
+  const SettingsScreen({
+    super.key,
+    required this.store,
+    required this.auth,
+    required this.lock,
+    required this.reminders,
+    required this.notifier,
+    required this.onRemindersChanged,
+  });
   final CycleStore store;
   final AuthStore auth;
+  final AppLock lock;
+  final ReminderStore reminders;
+  final Notifier notifier;
+  final VoidCallback onRemindersChanged;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -44,6 +62,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     if (ok == true) await store.clearAll();
+  }
+
+  Future<void> _startPregnancy() async {
+    final byDue = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Pregnancy mode'),
+        content: const Text(
+          'Dot will pause period predictions and reminders and show your '
+          'pregnancy week instead. Which date do you know?',
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Last period')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Due date')),
+        ],
+      ),
+    );
+    if (byDue == null || !mounted) return;
+    final t = today();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: byDue ? addDays(t, 140) : addDays(t, -28),
+      firstDate: byDue ? t : addDays(t, -280),
+      lastDate: byDue ? addDays(t, 290) : t,
+      helpText: byDue ? 'Expected due date' : 'First day of your last period',
+    );
+    if (picked == null || !mounted) return;
+    final ok = byDue
+        ? store.startPregnancyFromDueDate(picked)
+        : store.startPregnancy(picked);
+    if (!ok) showInfoSnack(context, 'That date does not look right.');
+  }
+
+  Future<void> _shareReport() async {
+    try {
+      final bytes = await buildDoctorReport(store);
+      await Printing.sharePdf(bytes: bytes, filename: 'cycle-summary.pdf');
+    } catch (_) {
+      if (mounted) showInfoSnack(context, 'Could not create the report.');
+    }
   }
 
   Future<void> _export() async {
@@ -110,7 +174,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         _AccountCard(auth: widget.auth),
-        const SizedBox(height: 16),
+        const SectionTitle('Privacy & security'),
+        PrivacyCard(lock: widget.lock),
+        const SectionTitle('Reminders'),
+        RemindersCard(
+          settings: widget.reminders,
+          notifier: widget.notifier,
+          onChanged: widget.onRemindersChanged,
+        ),
+        const SectionTitle('Your cycle'),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,6 +236,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
         ),
+        const SectionTitle('Pregnancy'),
+        AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: SwitchListTile(
+            secondary:
+                const Icon(PhosphorIconsFill.heart, color: AppColors.mint),
+            title: const Text('Pregnancy mode'),
+            subtitle: Text(store.pregnant
+                ? 'On: week ${store.pregnancyWeek}'
+                : 'Track weeks and due date instead of periods'),
+            value: store.pregnant,
+            onChanged: (v) => v ? _startPregnancy() : store.endPregnancy(),
+          ),
+        ),
         const SectionTitle('Appearance'),
         AppCard(
           child: Wrap(
@@ -187,6 +273,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         AppCard(
           child: Column(
             children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(PhosphorIconsRegular.filePdf,
+                    color: AppColors.rose),
+                title: const Text('Doctor report (PDF)'),
+                subtitle: const Text('A summary you can show or send'),
+                onTap: _shareReport,
+              ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(PhosphorIconsRegular.copy),

@@ -6,12 +6,13 @@ plugins {
 
 android {
     namespace = "com.example.period_tracker"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -46,4 +47,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Needed by flutter_local_notifications (java.time on older Android).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
