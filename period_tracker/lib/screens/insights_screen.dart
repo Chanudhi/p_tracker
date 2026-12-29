@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/emoji.dart';
 import '../theme/ph.dart';
 import 'package:intl/intl.dart';
 
@@ -290,8 +291,10 @@ class _Symptoms extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 120,
-                    child: Text(
-                      '${symptomById(e.key)?.emoji ?? ''} ${symptomById(e.key)?.label ?? e.key}',
+                    child: EmojiLabel(
+                      symptomById(e.key)?.emoji ?? '',
+                      symptomById(e.key)?.label ?? e.key,
+                      size: 18,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: context.inkColor),
                     ),
@@ -347,8 +350,9 @@ class _Moods extends StatelessWidget {
                 color: AppColors.lavender.withAlpha(40),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Text(
-                '${moodById(e.key)?.emoji ?? '🙂'}  ${e.value}',
+              child: EmojiLabel(
+                moodById(e.key)?.emoji ?? '🙂',
+                '${e.value}',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/mascot.dart';
+import '../widgets/popups.dart';
 import '../theme/ph.dart';
 import 'package:flutter/services.dart';
 
@@ -41,58 +43,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
   CycleStore get store => widget.store;
 
   Future<void> _confirmClear() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Delete all data?'),
-        content: const Text(
-          'This permanently deletes your period history, logs and settings '
-          'from this device. It cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Delete',
-                style: TextStyle(color: AppColors.roseDeep)),
-          ),
-        ],
-      ),
+    final ok = await showDotConfirm(
+      context,
+      title: 'Delete all data?',
+      message: 'This permanently deletes your period history, logs and '
+          'settings from this device. It cannot be undone.',
+      yes: 'Delete everything',
+      no: 'Keep my data',
+      destructive: true,
     );
     if (ok == true) await store.clearAll();
   }
 
   Future<void> _startPregnancy() async {
-    final byDue = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Pregnancy mode'),
-        content: const Text(
-          'Dot will pause period predictions and reminders and show your '
-          'pregnancy week instead. Which date do you know?',
-        ),
+    final byDue = await showDotCard<bool>(
+      context,
+      builder: (c) => DotDialog(
+        title: 'Pregnancy mode',
+        message: 'Dot will pause period predictions and reminders and show '
+            'your pregnancy week instead. Which date do you know?',
+        mood: MascotMood.sparkle,
+        accent: AppColors.mint,
         actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Last period')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Due date')),
+          DotButton('My last period',
+              primary: true, onPressed: () => Navigator.pop(c, false)),
+          DotButton('My due date',
+              primary: true, onPressed: () => Navigator.pop(c, true)),
+          DotButton('Cancel', onPressed: () => Navigator.pop(c)),
         ],
       ),
     );
     if (byDue == null || !mounted) return;
     final t = today();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: byDue ? addDays(t, 140) : addDays(t, -28),
-      firstDate: byDue ? t : addDays(t, -280),
-      lastDate: byDue ? addDays(t, 290) : t,
-      helpText: byDue ? 'Expected due date' : 'First day of your last period',
+    final picked = await showDotDatePicker(
+      context,
+      initial: byDue ? addDays(t, 140) : addDays(t, -28),
+      first: byDue ? t : addDays(t, -280),
+      last: byDue ? addDays(t, 290) : t,
+      title: byDue ? 'Expected due date' : 'First day of your last period',
     );
     if (picked == null || !mounted) return;
     final ok = byDue
@@ -121,41 +109,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _import() async {
     final controller = TextEditingController();
     String? error;
-    final ok = await showDialog<bool>(
-      context: context,
+    final ok = await showDotCard<bool>(
+      context,
       builder: (c) => StatefulBuilder(
-        builder: (c, setLocal) => AlertDialog(
-          title: const Text('Restore backup'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                  'Paste a backup you copied earlier. This replaces your current data.'),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                maxLines: 5,
-                decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
-                  errorText: error,
-                ),
-              ),
-            ],
+        builder: (c, setLocal) => DotDialog(
+          title: 'Restore backup',
+          message: 'Paste a backup you copied earlier. This replaces your '
+              'current data.',
+          mood: MascotMood.cozy,
+          content: TextField(
+            controller: controller,
+            maxLines: 5,
+            decoration: InputDecoration(
+              hintText: 'Paste backup here',
+              errorText: error,
+            ),
           ),
           actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(c, false),
-                child: const Text('Cancel')),
-            TextButton(
-              onPressed: () {
-                if (store.restoreFromJson(controller.text.trim())) {
-                  Navigator.pop(c, true);
-                } else {
-                  setLocal(() => error = 'That does not look like a backup.');
-                }
-              },
-              child: const Text('Restore'),
-            ),
+            DotButton('Restore', primary: true, onPressed: () {
+              if (store.restoreFromJson(controller.text.trim())) {
+                Navigator.pop(c, true);
+              } else {
+                setLocal(() => error = 'That does not look like a backup.');
+              }
+            }),
+            DotButton('Cancel', onPressed: () => Navigator.pop(c, false)),
           ],
         ),
       ),

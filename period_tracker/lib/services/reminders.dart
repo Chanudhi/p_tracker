@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -102,22 +103,29 @@ class LocalNotifier implements Notifier {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_stat_dot'),
       ),
     );
     _ready = true;
   }
 
-  static const _details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'reminders',
-      'Reminders',
-      channelDescription: 'Period and daily log reminders',
-      importance: Importance.defaultImportance,
-      priority: Priority.defaultPriority,
-      visibility: NotificationVisibility.private,
-    ),
-  );
+  /// Dot-styled look: a drop in the status bar, Dot as the big picture, the
+  /// app's rose as accent colour and the full text shown when expanded.
+  static NotificationDetails _details(String body) => NotificationDetails(
+        android: AndroidNotificationDetails(
+          'reminders',
+          'Reminders',
+          channelDescription: 'Period and daily log reminders',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+          visibility: NotificationVisibility.private,
+          icon: 'ic_stat_dot',
+          color: const Color(0xFFEF5B86),
+          largeIcon: const DrawableResourceAndroidBitmap('ic_dot_large'),
+          styleInformation: BigTextStyleInformation(body),
+          category: AndroidNotificationCategory.reminder,
+        ),
+      );
 
   @override
   Future<bool> requestPermission() async {
@@ -142,7 +150,7 @@ class LocalNotifier implements Notifier {
       title: title,
       body: body,
       scheduledDate: tz.TZDateTime.from(when, tz.local),
-      notificationDetails: _details,
+      notificationDetails: _details(body),
       // Inexact: no special "exact alarm" permission is needed, and a
       // reminder a few minutes late is fine.
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -162,7 +170,7 @@ class LocalNotifier implements Notifier {
       title: title,
       body: body,
       scheduledDate: first,
-      notificationDetails: _details,
+      notificationDetails: _details(body),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
@@ -195,11 +203,14 @@ class ReminderScheduler {
           out.add(PlannedReminder(
             periodId,
             when,
-            d ? 'Dot' : 'Period reminder',
+            d ? 'Dot' : 'Psst, Dot here',
             d
                 ? 'You have a reminder.'
-                : 'Your period may start in ${s.daysBefore} '
-                    'day${s.daysBefore == 1 ? '' : 's'}.',
+                : (s.daysBefore == 1
+                    ? 'Your period may show up tomorrow. Heating pad and '
+                        'snacks on standby?'
+                    : 'Your period may show up in ${s.daysBefore} days. '
+                        'Time to stock up on snacks and cozy things.'),
           ));
         }
       }
@@ -208,8 +219,10 @@ class ReminderScheduler {
       out.add(PlannedReminder(
         dailyId,
         DateTime(now.year, now.month, now.day, s.dailyHour, s.dailyMinute),
-        d ? 'Dot' : 'How was your day?',
-        d ? 'Time for your daily check-in.' : 'Log your mood and symptoms.',
+        d ? 'Dot' : 'How was today, superstar?',
+        d
+            ? 'Time for your daily check-in.'
+            : 'Tell Dot how you feel. It takes ten seconds.',
         daily: true,
       ));
     }

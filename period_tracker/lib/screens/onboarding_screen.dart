@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/popups.dart';
 import '../theme/ph.dart';
 import 'package:intl/intl.dart';
 
@@ -45,12 +46,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _pickDate() async {
     final t = today();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _lastPeriod ?? t,
-      firstDate: addDays(t, -365),
-      lastDate: t,
-      helpText: 'First day of your last period',
+    final picked = await showDotDatePicker(
+      context,
+      initial: _lastPeriod ?? t,
+      first: addDays(t, -365),
+      last: t,
+      title: 'First day of your last period',
     );
     if (picked != null) setState(() => _lastPeriod = dateOnly(picked));
   }

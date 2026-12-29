@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/ph.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../widgets/floating_tab_bar.dart';
 
 import '../services/app_lock.dart';
 import '../services/auth_store.dart';
@@ -37,7 +39,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const _titles = ['Today', 'Calendar', 'Insights', 'Settings'];
+  static const _titles = ['Vibe Check', 'Cycle Map', 'Spill the Tea', 'Tweaks'];
 
   @override
   Widget build(BuildContext context) {
@@ -65,30 +67,14 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.heart),
-            selectedIcon: Icon(PhosphorIconsFill.heart),
-            label: 'Today',
-          ),
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.calendarBlank),
-            selectedIcon: Icon(PhosphorIconsFill.calendarBlank),
-            label: 'Calendar',
-          ),
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.chartBar),
-            selectedIcon: Icon(PhosphorIconsFill.chartBar),
-            label: 'Insights',
-          ),
-          NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.gearSix),
-            selectedIcon: Icon(PhosphorIconsFill.gearSix),
-            label: 'Settings',
-          ),
+      bottomNavigationBar: FloatingTabBar(
+        index: _index,
+        onChanged: (i) => setState(() => _index = i),
+        items: const [
+          TabItem('Vibe Check', Iconsax.heart_copy, Iconsax.heart),
+          TabItem('Cycle Map', Iconsax.calendar_2_copy, Iconsax.calendar_2),
+          TabItem('The Tea', Iconsax.chart_21_copy, Iconsax.chart_21),
+          TabItem('Tweaks', Iconsax.setting_2_copy, Iconsax.setting_2),
         ],
       ),
     ));

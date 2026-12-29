@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import '../widgets/popups.dart';
+import '../widgets/emoji.dart';
 
 import 'package:flutter/material.dart';
 import '../theme/ph.dart';
@@ -71,10 +73,11 @@ class OverviewScreen extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-          child: Text(
+          child: EmojiLabel(
+            '💗',
             name == null || name!.isEmpty
-                ? '${_greeting()} 💗'
-                : '${_greeting()}, $name 💗',
+                ? _greeting()
+                : '${_greeting()}, $name',
             style: TextStyle(color: context.mutedColor, fontSize: 16),
           ),
         ),
@@ -504,12 +507,12 @@ class _Actions extends StatelessWidget {
 
   Future<void> _pickDate(BuildContext context) async {
     final t = today();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: t,
-      firstDate: addDays(t, -365),
-      lastDate: t,
-      helpText: 'When did your period start?',
+    final picked = await showDotDatePicker(
+      context,
+      initial: t,
+      first: addDays(t, -365),
+      last: t,
+      title: 'When did your period start?',
     );
     if (picked == null || !context.mounted) return;
     runWithUndo(
@@ -628,8 +631,10 @@ class _TodayLog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (mood != null)
-            Text(
-              '${mood.emoji}  ${mood.label}',
+            EmojiLabel(
+              mood.emoji,
+              mood.label,
+              size: 24,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -644,8 +649,8 @@ class _TodayLog extends StatelessWidget {
               children: [
                 for (final id in log.symptoms)
                   Chip(
-                    label: Text(
-                        '${symptomById(id)?.emoji ?? ''} ${symptomById(id)?.label ?? id}'),
+                    label: EmojiLabel(symptomById(id)?.emoji ?? '',
+                        symptomById(id)?.label ?? id, size: 18),
                     visualDensity: VisualDensity.compact,
                   ),
               ],

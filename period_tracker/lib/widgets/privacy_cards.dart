@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'mascot.dart';
+import 'popups.dart';
 import 'package:flutter/services.dart';
 
 import '../services/app_lock.dart';
@@ -13,56 +15,57 @@ Future<String?> _askPin(BuildContext context,
   final a = TextEditingController();
   final b = TextEditingController();
   String? error;
-  return showDialog<String>(
-    context: context,
+  return showDotCard<String>(
+    context,
     builder: (c) => StatefulBuilder(
       builder: (c, setLocal) {
-        Widget field(TextEditingController ctl, String label) => TextField(
-              controller: ctl,
-              obscureText: true,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: label, counterText: ''),
+        Widget field(TextEditingController ctl, String label) => Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: TextField(
+                controller: ctl,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                maxLength: 6,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: label, counterText: ''),
+              ),
             );
-        return AlertDialog(
-          title: Text(title),
+        return DotDialog(
+          title: title,
+          message: hint,
+          mood: MascotMood.cozy,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (hint != null)
-                Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(hint)),
               field(a, confirm ? 'New PIN (4 to 6 digits)' : 'PIN'),
               if (confirm) field(b, 'Repeat PIN'),
               if (error != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: 10),
                   child: Text(error!,
-                      style: const TextStyle(color: AppColors.roseDeep)),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: AppColors.roseDeep,
+                          fontWeight: FontWeight.w600)),
                 ),
             ],
           ),
           actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-            TextButton(
-              onPressed: () {
-                if (confirm) {
-                  if (!AppLock.isValidPin(a.text)) {
-                    setLocal(() => error = 'Use 4 to 6 digits.');
-                    return;
-                  }
-                  if (a.text != b.text) {
-                    setLocal(() => error = 'The two PINs do not match.');
-                    return;
-                  }
+            DotButton('OK', primary: true, onPressed: () {
+              if (confirm) {
+                if (!AppLock.isValidPin(a.text)) {
+                  setLocal(() => error = 'Use 4 to 6 digits.');
+                  return;
                 }
-                Navigator.pop(c, a.text);
-              },
-              child: const Text('OK'),
-            ),
+                if (a.text != b.text) {
+                  setLocal(() => error = 'The two PINs do not match.');
+                  return;
+                }
+              }
+              Navigator.pop(c, a.text);
+            }),
+            DotButton('Cancel', onPressed: () => Navigator.pop(c)),
           ],
         );
       },
@@ -263,8 +266,7 @@ class RemindersCard extends StatelessWidget {
                       style: const TextStyle(
                           fontWeight: FontWeight.w700, color: AppColors.rose)),
                   onTap: () async {
-                    final t = await showTimePicker(
-                        context: context, initialTime: time);
+                    final t = await showDotTimePicker(context, initial: time);
                     if (t != null) {
                       await settings.update(
                           dailyHour: t.hour, dailyMinute: t.minute);
