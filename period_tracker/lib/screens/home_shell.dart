@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/ph.dart';
 
+import '../services/app_lock.dart';
 import '../services/auth_store.dart';
+import '../services/reminders.dart';
 import '../services/cycle_store.dart';
 import '../widgets/fx.dart';
 import 'calendar_screen.dart';
@@ -12,9 +14,21 @@ import 'settings_screen.dart';
 /// Bottom-navigation shell. Tabs live in an [IndexedStack] so they keep their
 /// scroll position and calendar selection when you switch between them.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.store, required this.auth});
+  const HomeShell({
+    super.key,
+    required this.store,
+    required this.auth,
+    required this.lock,
+    required this.reminders,
+    required this.notifier,
+    required this.onRemindersChanged,
+  });
   final CycleStore store;
   final AuthStore auth;
+  final AppLock lock;
+  final ReminderStore reminders;
+  final Notifier notifier;
+  final VoidCallback onRemindersChanged;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -40,7 +54,14 @@ class _HomeShellState extends State<HomeShell> {
             OverviewScreen(store: store, name: widget.auth.name),
             CalendarScreen(store: store),
             InsightsScreen(store: store),
-            SettingsScreen(store: store, auth: widget.auth),
+            SettingsScreen(
+              store: store,
+              auth: widget.auth,
+              lock: widget.lock,
+              reminders: widget.reminders,
+              notifier: widget.notifier,
+              onRemindersChanged: widget.onRemindersChanged,
+            ),
           ],
         ),
       ),

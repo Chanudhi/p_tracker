@@ -68,6 +68,7 @@ class AppTheme {
         centerTitle: false,
         foregroundColor: dark ? Colors.white : const Color(0xFF3B2340),
         titleTextStyle: TextStyle(
+          fontFamily: 'Poppins',
           fontSize: 22,
           fontWeight: FontWeight.w800,
           color: dark ? Colors.white : const Color(0xFF3B2340),
@@ -77,7 +78,8 @@ class AppTheme {
         backgroundColor: dark ? AppColors.nightCard : Colors.white,
         indicatorColor: AppColors.rose.withAlpha(dark ? 90 : 40),
         labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          const TextStyle(
+              fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -88,7 +90,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: const TextStyle(
+              fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -97,7 +100,8 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: const TextStyle(
+              fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(

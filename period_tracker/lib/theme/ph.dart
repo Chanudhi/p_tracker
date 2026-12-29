@@ -2,7 +2,7 @@
 // The phosphor_flutter package's Dart classes do not compile on Flutter 3.50
 // (IconData became final) but its font files still work, so we reference
 // the glyphs directly.
-import 'package:flutter/widgets.dart' show IconData;
+import 'package:flutter/widgets.dart';
 
 class PhosphorIconsRegular {
   PhosphorIconsRegular._();
@@ -26,6 +26,10 @@ class PhosphorIconsRegular {
       fontFamily: 'PhosphorRegular',
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
+  static const clock = IconData(0xe19a,
+      fontFamily: 'PhosphorRegular',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
   static const clockCounterClockwise = IconData(0xe1a0,
       fontFamily: 'PhosphorRegular',
       fontPackage: 'phosphor_flutter',
@@ -46,6 +50,14 @@ class PhosphorIconsRegular {
       fontFamily: 'PhosphorRegular',
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
+  static const filePdf = IconData(0xe702,
+      fontFamily: 'PhosphorRegular',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
+  static const fingerprint = IconData(0xe23e,
+      fontFamily: 'PhosphorRegular',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
   static const flower = IconData(0xe75e,
       fontFamily: 'PhosphorRegular',
       fontPackage: 'phosphor_flutter',
@@ -58,6 +70,10 @@ class PhosphorIconsRegular {
       fontFamily: 'PhosphorRegular',
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
+  static const lock = IconData(0xe2fa,
+      fontFamily: 'PhosphorRegular',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
   static const lockKey = IconData(0xe2fe,
       fontFamily: 'PhosphorRegular',
       fontPackage: 'phosphor_flutter',
@@ -67,6 +83,10 @@ class PhosphorIconsRegular {
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
   static const notePencil = IconData(0xe34c,
+      fontFamily: 'PhosphorRegular',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
+  static const shieldCheck = IconData(0xe40c,
       fontFamily: 'PhosphorRegular',
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
@@ -126,6 +146,10 @@ class PhosphorIconsFill {
       fontFamily: 'PhosphorFill',
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
+  static const heartbeat = IconData(0xe2ac,
+      fontFamily: 'PhosphorFill',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
   static const warningCircle = IconData(0xe4e2,
       fontFamily: 'PhosphorFill',
       fontPackage: 'phosphor_flutter',
@@ -134,11 +158,19 @@ class PhosphorIconsFill {
 
 class PhosphorIconsBold {
   PhosphorIconsBold._();
+  static const backspace = IconData(0xe0ae,
+      fontFamily: 'PhosphorBold',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
   static const caretLeft = IconData(0xe138,
       fontFamily: 'PhosphorBold',
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
   static const caretRight = IconData(0xe13a,
+      fontFamily: 'PhosphorBold',
+      fontPackage: 'phosphor_flutter',
+      matchTextDirection: true);
+  static const check = IconData(0xe182,
       fontFamily: 'PhosphorBold',
       fontPackage: 'phosphor_flutter',
       matchTextDirection: true);
